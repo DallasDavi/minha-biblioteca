@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookSocial - Sua Rede Literária</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-dark: #5649c0;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text-main: #2d3436;
+            --text-sec: #636e72;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Layout Mobile / App */
+        #app {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px; /* Espaço navbar */
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* Cabeçalho */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header h1 { margin: 0; font-size: 20px; }
+
+        /* Telas */
+        .screen { display: none; padding: 20px; animation: fadeEffect 0.3s; }
+        .active-screen { display: block; }
+        @keyframes fadeEffect { from {opacity: 0;} to {opacity: 1;} }
+
+        /* Inputs e Botões */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text-sec); font-size: 14px;}
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+        input:focus { border-color: var(--primary); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:active { transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 2px solid #dfe6e9; color: var(--text-sec); }
+        .btn-sm { width: auto; padding: 8px 16px; font-size: 14px; }
+
+        /* Cards do Feed */
+        .post {
+            border-bottom: 8px solid var(--bg);
+            padding: 20px;
+        }
+        .user-info { display: flex; align-items: center; margin-bottom: 12px; }
+        .avatar {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            border-radius: 50%;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+        .book-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 15px;
+        }
+        .book-cover {
+            width: 80px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: #ddd;
+        }
+        .book-details h3 { margin: 0 0 5px 0; font-size: 16px; }
+        .book-details p { margin: 0; font-size: 13px; color: var(--text-sec); }
+        .review-box { margin-top: 15px; font-size: 15px; line-height: 1.5; }
+
+        /* Botão Flutuante (FAB) */
+        .fab {
+            position: fixed;
+            bottom: 90px; /* Acima da navbar */
+            right: 20px;
+            width: 56px; height: 56px;
+            background: var(--primary);
+            border-radius: 50%;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            font-size: 24px;
+        }
+
+        /* Navbar Inferior */
+        nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 99;
+        }
+        .nav-btn {
+            background: none; border: none; padding: 10px; color: #b2bec3;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .nav-btn.active { color: var(--primary); }
+        .nav-btn i { font-size: 24px; margin-bottom: 2px; }
+        .nav-btn span { font-size: 10px; font-weight: 600; }
+
+        /* Loader */
+        .loader { text-align: center; color: var(--primary); padding: 20px; display: none; }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <header id="main-header" style="display:none;">
+        <h1>BookSocial</h1>
+    </header>
+
+    <div id="screen-onboarding" class="screen active-screen">
+        <div style="text-align: center; margin-top: 50px; margin-bottom: 30px;">
+            <h1 style="color: var(--primary);">Bem-vindo</h1>
+            <p>Sua comunidade de leitura começa aqui.</p>
+        </div>
+        <div class="form-group">
+            <label>Seu Nome</label>
+            <input type="text" id="setupName" placeholder="Ex: Maria Silva">
+        </div>
+        <div class="form-group">
+            <label>Gênero Literário Favorito</label>
+            <select id="setupGenre">
+                <option>Ficção</option>
+                <option>Fantasia</option>
+                <option>Mistério</option>
+                <option>Romance</option>
+                <option>Não-Ficção</option>
+                <option>Autoajuda</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Meta de Leitura (livros/ano)</label>
+            <input type="number" id="setupGoal" placeholder="Ex: 12">
+        </div>
+        <button onclick="completarPerfil()">Entrar</button>
+    </div>
+
+    <div id="screen-feed" class="screen">
+        </div>
+
+    <div id="screen-profile" class="screen">
+        <div style="text-align: center; padding: 20px 0;">
+            <div class="avatar" id="p-avatar" style="width: 80px; height: 80px; font-size: 30px; margin: 0 auto 10px;">?</div>
+            <h2 id="p-name">Nome do Usuário</h2>
+            <p id="p-stats" style="color: var(--text-sec); font-size: 14px;">Leitor ávido</p>
+        </div>
+        <hr style="border:0; border-top:1px solid #eee; margin: 20px 0;">
+        <h3 style="margin-bottom: 15px;">Minhas Leituras</h3>
+        <div id="profile-posts"></div>
+    </div>
+
+    <div id="screen-add" class="screen">
+        <h2 style="margin-top:0;">Nova Leitura</h2>
+        <p style="color: var(--text-sec); font-size: 14px;">Pesquise o livro para adicionar automaticamente.</p>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="searchQuery" placeholder="Nome do livro ou autor...">
+            <button class="btn-sm" onclick="buscarLivroGoogle()">
+                <i class="material-icons">search</i>
+            </button>
+        </div>
+
+        <div id="loader" class="loader">Buscando na Amazon/Google...</div>
+
+        <div id="search-results"></div>
+
+        <div id="final-edit" style="display: none; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px;">
+            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <img id="edit-cover" src="" style="width: 60px; height: 90px; object-fit: cover; border-radius: 4px;">
+                <div>
+                    <strong id="edit-title-display" style="display:block;">Título</strong>
+                    <span id="edit-author-display" style="color: var(--text-sec); font-size: 13px;">Autor</span>
+                </div>
+            </div>
+            
+            <input type="hidden" id="final-title">
+            <input type="hidden" id="final-author">
+            <input type="hidden" id="final-cover">
+            <input type="hidden" id="final-pages">
+
+            <div class="form-group">
+                <label>Sua Resenha</label>
+                <textarea id="final-review" rows="4" placeholder="O que você achou deste livro?"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-outline" onclick="cancelarPost()">Cancelar</button>
+                <button onclick="publicarPost()">Publicar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fab" id="fab-btn" onclick="navTo('add')" style="display: none;">
+        <i class="material-icons">add</i>
+    </div>
+
+    <nav id="navbar" style="display: none;">
+        <button class="nav-btn active" id="nav-feed" onclick="navTo('feed')">
+            <i class="material-icons">home</i>
+            <span>Feed</span>
+        </button>
+        <button class="nav-btn" id="nav-profile" onclick="navTo('profile')">
+            <i class="material-icons">person</i>
+            <span>Perfil</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    // --- ESTADO DO APP ---
+    let usuario = { nome: "", genero: "", meta: 0 };
+    
+    // Dados iniciais (fake) para o feed não ficar vazio
+    let posts = [
+        {
+            id: 1,
+            user: "Lucas Leitor",
+            avatar: "L",
+            title: "O Senhor dos Anéis",
+            author: "J.R.R. Tolkien",
+            cover: "http://books.google.com/books/content?id=yl4dILkcqm4C&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+            pages: 1200,
+            review: "Uma jornada épica que todo mundo deveria ler pelo menos uma vez na vida."
+        }
+    ];
+
+    // --- FUNÇÕES DE NAVEGAÇÃO ---
+    function navTo(screenId) {
+        // Esconde todas as telas
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active-screen'));
+        
+        // Mostra a tela desejada
+        document.getElementById('screen-' + screenId).classList.add('active-screen');
+        
+        // Controla visibilidade de header/nav
+        const isApp = screenId === 'feed' || screenId === 'profile';
+        document.getElementById('navbar').style.display = isApp ? 'flex' : 'none';
+        document.getElementById('fab-btn').style.display = isApp ? 'flex' : 'none';
+        document.getElementById('main-header').style.display = isApp ? 'flex' : 'none';
+
+        // Atualiza ícones ativos na navbar
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        if(screenId === 'feed') document.getElementById('nav-feed').classList.add('active');
+        if(screenId === 'profile') document.getElementById('nav-profile').classList.add('active');
+
+        // Renderiza conteúdo
+        if(screenId === 'feed') renderFeed();
+        if(screenId === 'profile') renderProfile();
+        
+        // Limpa tela de add se sair dela
+        if(screenId !== 'add') resetAddScreen();
+    }
+
+    // --- LÓGICA DO USUÁRIO ---
+    function completarPerfil() {
+        const nome = document.getElementById('setupName').value;
+        const genero = document.getElementById('setupGenre').value;
+        const meta = document.getElementById('setupGoal').value;
+
+        if(!nome) return alert("Por favor, diga seu nome :)");
+
+        usuario = { nome, genero, meta };
+        navTo('feed');
+    }
+
+    // --- LÓGICA DO FEED E PERFIL ---
+    function criarHTMLPost(post) {
+        return `
+            <div class="post">
+                <div class="user-info">
+                    <div class="avatar">${post.avatar}</div>
+                    <div>
+                        <strong style="display:block; font-size:15px;">${post.user}</strong>
+                        <span style="font-size:12px; color:gray;">adicionou uma leitura</span>
+                    </div>
+                </div>
+                <div class="book-card">
+                    <img src="${post.cover}" class="book-cover">
+                    <div class="book-details">
+                        <h3>${post.title}</h3>
+                        <p>${post.author}</p>
+                        <p style="margin-top:5px; font-size:11px; background:#eee; display:inline-block; padding:2px 6px; border-radius:4px;">${post.pages} págs</p>
+                    </div>
+                </div>
+                <div class="review-box">
+                    "${post.review}"
+                </div>
+            </div>
+        `;
+    }
+
+    function renderFeed() {
+        const feedDiv = document.getElementById('screen-feed');
+        feedDiv.innerHTML = posts.map(post => criarHTMLPost(post)).join('');
+    }
+
+    function renderProfile() {
+        // Atualiza cabeçalho do perfil
+        document.getElementById('p-name').innerText = usuario.nome;
+        document.getElementById('p-avatar').innerText = usuario.nome.charAt(0).toUpperCase();
+        document.getElementById('p-stats').innerText = `${usuario.genero} • Meta: ${usuario.meta} livros`;
+
+        // Filtra posts do usuário
+        const meusPosts = posts.filter(p => p.user === usuario.nome);
+        const container = document.getElementById('profile-posts');
+        
+        if (meusPosts.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:gray; padding:20px;">Nenhuma leitura registrada ainda.</p>';
+        } else {
+            container.innerHTML = meusPosts.map(post => criarHTMLPost(post)).join('');
+        }
+    }
+
+    // --- INTEGRAÇÃO COM GOOGLE BOOKS API (O CORAÇÃO DO SITE) ---
+    function buscarLivroGoogle() {
+        const query = document.getElementById('searchQuery').value;
+        if(!query) return alert("Digite algo para pesquisar");
+
+        const loader = document.getElementById('loader');
+        const resultsDiv = document.getElementById('search-results');
+        
+        loader.style.display = 'block';
+        resultsDiv.innerHTML = '';
+        document.getElementById('final-edit').style.display = 'none';
+
+        // Busca na API real
+        fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=3`)
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = 'none';
+                if(!data.items) {
+                    resultsDiv.innerHTML = '<p style="text-align:center;">Nenhum livro encontrado.</p>';
+                    return;
+                }
+
+                // Cria lista de resultados
+                data.items.forEach(item => {
+                    const info = item.volumeInfo;
+                    const capa = info.imageLinks ? info.imageLinks.thumbnail : 'https://via.placeholder.com/128x190?text=Sem+Capa';
+                    const autor = info.authors ? info.authors[0] : 'Autor Desconhecido';
+                    const titulo = info.title;
+                    const paginas = info.pageCount || 0;
+
+                    // Cria elemento visual para clicar
+                    const div = document.createElement('div');
+                    div.style.cssText = "display:flex; gap:10px; padding:10px; border:1px solid #eee; margin-bottom:10px; border-radius:8px; cursor:pointer;";
+                    div.innerHTML = `
+                        <img src="${capa}" style="width:40px; height:60px; object-fit:cover;">
+                        <div>
+                            <div style="font-weight:bold; font-size:14px;">${titulo}</div>
+                            <div style="font-size:12px; color:gray;">${autor}</div>
+                        </div>
+                    `;
+                    
+                    // Ao clicar no resultado
+                    div.onclick = () => selecionarLivro(titulo, autor, capa, paginas);
+                    resultsDiv.appendChild(div);
+                });
+            })
+            .catch(err => {
+                loader.style.display = 'none';
+                alert("Erro ao buscar. Tente novamente.");
+                console.error(err);
+            });
+    }
+
+    function selecionarLivro(titulo, autor, capa, paginas) {
+        // Esconde resultados e mostra form de review
+        document.getElementById('search-results').innerHTML = '';
+        document.getElementById('final-edit').style.display = 'block';
+
+        // Preenche dados ocultos e visuais
+        document.getElementById('final-title').value = titulo;
+        document.getElementById('final-author').value = autor;
+        document.getElementById('final-cover').value = capa;
+        document.getElementById('final-pages').value = paginas;
+
+        document.getElementById('edit-title-display').innerText = titulo;
+        document.getElementById('edit-author-display').innerText = autor;
+        document.getElementById('edit-cover').src = capa;
+    }
+
+    function publicarPost() {
+        const review = document.getElementById('final-review').value;
+        
+        const novoPost = {
+            id: Date.now(),
+            user: usuario.nome,
+            avatar: usuario.nome.charAt(0).toUpperCase(),
+            title: document.getElementById('final-title').value,
+            author: document.getElementById('final-author').value,
+            cover: document.getElementById('final-cover').value,
+            pages: document.getElementById('final-pages').value,
+            review: review
+        };
+
+        // Adiciona ao topo da lista
+        posts.unshift(novoPost);
+        
+        navTo('feed');
+    }
+
+    function cancelarPost() {
+        navTo('feed');
+    }
+
+    function resetAddScreen() {
+        document.getElementById('searchQuery').value = '';
+        document.getElementById('search-results').innerHTML = '';
+        document.getElementById('final-edit').style.display = 'none';
+        document.getElementById('final-review').value = '';
+    }
+
+</script>
+</body>
+</html>
